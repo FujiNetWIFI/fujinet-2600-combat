@@ -70,6 +70,9 @@ for n in 1 2; do
     rm -rf "$rig"
     mkdir -p "$rig"
     cp -a "$FNPC_DIST"/. "$rig"/
+    # RIG_NONAME=1: a FujiNet with no username appkey (no SD card, or no name
+    # set), so the console has to fall back to its baked-in name.
+    [ -n "${RIG_NONAME:-}" ] && rm -f "$rig/SD/FujiNet/00010100.key"
     python3 - "$rig/fnconfig.ini" "$port" <<'PY'
 import re, sys
 path, port = sys.argv[1], sys.argv[2]

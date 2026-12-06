@@ -11,7 +11,7 @@ PORT          ?= 9600
 
 SRC := $(wildcard src/*.asm src/*.inc)
 
-.PHONY: all verify-org probe echo combat frames det inputs lag sim lobby session rig rig-hold rig-play rig-repair ladder play stop clean relay-c relay-c-strict relay-c-asan server-diff
+.PHONY: all verify-org probe echo combat frames det inputs lag sim lobby session rig rig-noname rig-hold rig-play rig-repair ladder play stop clean relay-c relay-c-strict relay-c-asan server-diff
 
 all: verify-org
 
@@ -131,6 +131,12 @@ rig:
 # broke, and 45 seconds because five advances is what it takes to show.
 rig-hold:
 	RIG_HOLD=select SNAPTICK=250 SECS=45 test/run_rig.sh 45
+
+# No username appkey on either FujiNet, which is a cart with no SD card. The
+# console must fall back to its baked-in name; it once sent a HELLO with no
+# name at all, which the relay drops, and the cart played locally.
+rig-noname:
+	RIG_NONAME=1 SECS=30 test/run_rig.sh 30
 
 # The gate the rig never had: two consoles with their HANDS ON THE STICK,
 # playing asynchronously the way two people do, and a per-tick diff of the sim

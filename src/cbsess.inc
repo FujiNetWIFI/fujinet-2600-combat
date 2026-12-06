@@ -102,17 +102,15 @@ CSHELO: lda     #NETDEV
         lda     #PB_NAME
         sta     FNRSEL+FH_PATHO
         jsr     CSPLEN
-        cmp     #NAMEMIN
-        bcs     CSHN1           ; unsigned, through the carry, always
-        lda     #0              ; too short to be a name: use the baked one
-CSHN1:  cmp     #NAMEMAX+1
-        bcc     CSHN2
-        lda     #0
-CSHN2:  sta     CSDLY           ; 0 means "fall back"
-        bne     CSHN3
-        lda     #CSHNLEN        ; the baked name's length
-        sta     CSDLY
-CSHN3:
+        cmp     #NAMEMIN        ; unsigned, through the carry, always
+        bcc     CSHNB           ; too short to be a name: use the baked one
+        cmp     #NAMEMAX+1
+        bcc     CSHN2           ; 2..8: the appkey's own
+; NOT a STA then a branch on Z: STA sets no flags, and that once left the
+; length 0 on a FujiNet with no username -- a HELLO with no name, which the
+; relay drops. Both the bound tests and the emit below agree by construction.
+CSHNB:  lda     #CSHNLEN        ; the baked name's length
+CSHN2:  sta     CSDLY
 ;
 ; THE WRITE'S LENGTH IS THE WHOLE FRAME ON THE WIRE -- the len byte, the type,
 ; the version and the name -- while the LEN BYTE counts only what follows it.
