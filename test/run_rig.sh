@@ -91,7 +91,7 @@ for n in 1 2; do
 done
 echo "== two fujinet-pc on :$BOIP1 and :$BOIP2 =="
 
-setsid relay_server --host 127.0.0.1 \
+relay_server --host 127.0.0.1 \
     --port "$RELAY_PORT" --delay 2 --variation 0 \
     < /dev/null > build/rig/relay.log 2>&1 &
 RELAY_PID=$!

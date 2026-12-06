@@ -21,7 +21,8 @@ as though it were based at $1800 (`base = BASE if start == 0 else 0x1800`),
 which is right for the fixed half and wrong for banks 1..N -- they are all
 mapped at $1000. An upstream fix would be one line; until then this is where
 the addresses are made true, because a build gate that prints the wrong address
-costs more time than the finding saves.
+costs more time than the finding saves. Newer firmware trees report banks at
+$1000 already; an address below $1800 is taken as it stands.
 
 Usage: checkrom_filter.py <checkrom.py> <image.bin>
 """
@@ -61,8 +62,10 @@ def main():
             continue
         bank = int(m.group("bank"))
         addr = int(m.group("addr"), 16)
-        # Undo the upstream mislabelling for banks 1..N.
-        true = addr if bank == 0 else addr - 0x1800 + 0x1000
+        # Undo the upstream mislabelling for banks 1..N. Upstream has since
+        # fixed it (banks now report at $1000), so rebase only an address
+        # still in the old $1800 range.
+        true = addr - 0x0800 if bank != 0 and addr >= 0x1800 else addr
         if any(b == bank and lo <= true < hi for b, lo, hi in ranges):
             dropped.append("  $%04X (bank %d): %s" % (true, bank, m.group("what").split(" -- ")[0]))
             continue

@@ -8,10 +8,11 @@
 # and "CRC MISMATCH".
 #
 # Callers background and redirect as before:
-#     setsid relay_server --host 127.0.0.1 --port "$P" < /dev/null > "$LOG" 2>&1 &
+#     relay_server --host 127.0.0.1 --port "$P" < /dev/null > "$LOG" 2>&1 &
 #     RELAY_PID=$!
 # The exec below replaces the subshell, so $! is still the real server PID and
-# every existing kill/trap keeps working.
+# every existing kill/trap keeps working. Not under setsid: setsid runs a
+# program, and this is a shell function.
 
 relay_server() {
     case "${SERVER:-py}" in

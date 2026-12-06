@@ -1,0 +1,32 @@
+# combat-relay.service -- the Combat (Atari 2600) netplay relay on
+# fujinet.online:9600, registered with the FujiNet Lobby (appkey 24). Laid out
+# like the 5200 relays there (/srv/atari5200, User=tschak).
+#
+#   make -C server/c strict
+#   sudo install -d -o tschak -g tschak /srv/atari2600
+#   sudo install -m 755 -o tschak -g tschak server/c/combat-relay /srv/atari2600/
+#   sudo install -m 644 server/combat-relay.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now combat-relay
+#   sudo ufw allow 9600/tcp
+#
+# --delay 2 is the only value the ROM accepts. SIGTERM (systemctl stop) sends
+# the Lobby its "offline" POST first.
+[Unit]
+Description=Atari 2600 Combat Relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=tschak
+Group=tschak
+WorkingDirectory=/srv/atari2600
+ExecStart=/srv/atari2600/combat-relay --port 9600 --delay 2 \
+    --lobby-url http://fujinet.online:8080/server \
+    --lobby-client-url tnfs://apps.irata.online/ATARI-2600/FUJINET/Combat.bin
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target
